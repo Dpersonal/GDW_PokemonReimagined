@@ -1,0 +1,10 @@
+1. There needs to be a set of buttons for selecting whether to fight or switch, and for choosing to switch to the other pokemon
+	Each set of buttons should be parented to an empty game object with the appropriate tag (PokeMenu for pokemon switch buttons eg)
+	Each set of buttons will use the same space the move buttons are currently in. Only one set of buttons will be on screen at once.
+	There should also be a back button in the bottom of the screen that is not blocked by the other buttons. It is tagged separately.
+2. UIManager needs a function that can switch between menu screens.
+	The menu screens are gameobjects labeled with tags
+	To switch between menu screens, set the current menu inactive and set the new ones active
+	If the screen is move select or pokemon select, the back button should be active. Otherwise, it is inactive.
+	Should be able to switch to an empty menu where no buttons are active
+3. There needs to be a startup scene and an end screen that changes on win/lose

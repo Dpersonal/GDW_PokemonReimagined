@@ -23,6 +23,8 @@ public class UIManager : MonoBehaviour
 
     public HealthBar PlayerBar;
     public HealthBar EnemyBar;
+
+    
     
     // ---------- Text Printer --------------------------------
     private Coroutine activePrinter;
@@ -37,6 +39,14 @@ public class UIManager : MonoBehaviour
         currentText = text;
         if (activePrinter != null) StopCoroutine(activePrinter);
         activePrinter = StartCoroutine(Printer(text));
+    }
+
+    public async Awaitable PrintTextAsync(string text, int delay = 1000)
+    {
+        PrintText(text);
+        while (!FinishedPrinting) await Awaitable.NextFrameAsync();
+        if (delay > 0) await Task.Delay(delay);
+        Debug.Log(text);
     }
 
     public void CancelPrint()

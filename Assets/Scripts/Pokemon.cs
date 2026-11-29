@@ -33,6 +33,12 @@ public abstract class Pokemon
         }
     }
 
+    public float GetPercentHP()
+    {
+        Debug.Log($"{HP}, {HP/(float)Stats.MaxHP}");
+        return HP / (float)Stats.MaxHP;
+    }
+
     /// <summary>
     /// Dereases the pokemon's HP value by a specified amount. <br></br>
     /// If <c>isHeal</c> is <c>true</c>, increase HP instead.
@@ -66,7 +72,7 @@ public abstract class Pokemon
     /// </summary>
     public Move GetMove(int i)
     {
-        if (i > 3 || i < 0) throw new ArgumentException("Trying to get move with index out of range");
+        if (i > 3 || i < 0) throw new ArgumentException($"Trying to get move with index out of range ({i})");
 
         return GetMoves()[i];
     }
@@ -97,6 +103,11 @@ public abstract class Pokemon
     public Pokemon(Move[] moves, bool isEnemy = false) : this(isEnemy)
     {
         SetMoves(moves);
+    }
+
+    public override string ToString()
+    {
+        return Stats.Name;
     }
 
     public bool IsEnemy { get; }
