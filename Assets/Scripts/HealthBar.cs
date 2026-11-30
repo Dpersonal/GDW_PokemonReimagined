@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -27,7 +28,7 @@ public class HealthBar : MonoBehaviour, IPointerClickHandler
     private Coroutine healthAnimator;
     [SerializeField] private float duration = 0.5f;
     private float targetHealth;
-    public bool FinishedAnimation { get; private set; }
+    public bool FinishedAnimation { get; private set; } = true;
     public void SetHealthAnimated(float newHealth)
     {
         if (newHealth < 0f) newHealth = 0f;
@@ -36,6 +37,13 @@ public class HealthBar : MonoBehaviour, IPointerClickHandler
         targetHealth = newHealth;
         if (healthAnimator != null) StopCoroutine(healthAnimator);
         healthAnimator = StartCoroutine(HealthAnimator(newHealth));
+    }
+
+    public async Awaitable SetHealthAnimatedAsync(float newHealth, int delay = 0)
+    {
+        SetHealthAnimated(newHealth);
+        while (!FinishedAnimation) await Awaitable.NextFrameAsync();
+        if (delay > 0) await Task.Delay(delay);
     }
 
     public void CancelAnimation()
@@ -47,6 +55,7 @@ public class HealthBar : MonoBehaviour, IPointerClickHandler
 
     private IEnumerator HealthAnimator(float newHealth) 
     {
+        Debug.Log("Animating health");
         FinishedAnimation = false;
         float oldHealth = HealthPercentage;
         float elapsed = 0f;
@@ -60,6 +69,7 @@ public class HealthBar : MonoBehaviour, IPointerClickHandler
         HealthPercentage = targetHealth;
         healthAnimator = null;
         FinishedAnimation = true;
+        Debug.Log("Animation finished");
         yield break;
     }
     // -----------------------------------------

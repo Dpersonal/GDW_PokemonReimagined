@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -31,7 +32,7 @@ public class BattleManager : MonoBehaviour
         {  1,    1,    1,    0.5f, 1,    1,    1,    1,    1,    1,    1,    1,    2f,   1,    1,    2f,   2f,   0.5f, 1    },// FA
     };
 
-    private static readonly float SkipTurnChance = 0.25f;
+    private static readonly int SkipTurnChance = 25;
     private static readonly float BurnDamage = 0.0625f;
     private static readonly float PoisonDamage = 0.125f;
 
@@ -117,16 +118,19 @@ public class BattleManager : MonoBehaviour
     // -----------------------------------------
 
     
-
-    public int RequiredRNG(int moveChoice)
+    // If this were a bigger project, this method would return a dictionary for cases where more rng calls
+    // would be situationally needed to make finding the requested rng result easier 
+    // but in this case we only need 3 max so an array is fine
+    public bool[] RequiredRNG(int moveChoice)
     {
-        int required = 0;
-        if (ActivePlayerMon.Status == Status.Paralysis || ActivePlayerMon.Status == Status.Freeze)
-            required++;
-        foreach (int i in ActivePlayerMon.GetMove(moveChoice).GetAccuracy())
+        bool[] required = new bool[] { false, false, false };
+        int[] acc = ActivePlayerMon.GetMove(moveChoice).GetAccuracy();
+        for(int i = 0; i < acc.Length; i++)
         {
-            if (i < 100) required++;
+            if (acc[i] < 100) required[i] = true;
         }
+        if (ActivePlayerMon.Status == Status.Paralyzed || ActivePlayerMon.Status == Status.Frozen)
+            required[2] = true;
         return required;
     }
 
@@ -136,11 +140,112 @@ public class BattleManager : MonoBehaviour
     public IEnumerable<BattleAction> PerformTurn(int playerChoice, int enemyChoice, float[] playerRNG)
     {
         // choice -1 = didn't do anything
-        // also need to handle switching (choice = 4 - 5)
+        // start of turn I couldn't be bothered to put in a new method
+        if (playerChoice > 3)
+        {
+            Debug.Log("Switching player mon");
+            yield return Switch(playerChoice - 4);
+        }
+        if (enemyChoice > 3)
+        {
+            Debug.Log("Switching enemy mon");
+            yield return Switch(enemyChoice - 4, true);
+        }
+        // massive nested if statements im sorry
+        Debug.Log("Starting player turn");
+        if (playerChoice < 4)
+        {
+            if (ActivePlayerMon.Status == Status.Sleep || ActivePlayerMon.Status == Status.Frozen)
+            {
+                if(ActivePlayerMon.FreezeAndSleepCounter <= 0)
+                {
+                    ActivePlayerMon.Status = Status.None;
+                    yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: false);
+                }
+                else if(ActivePlayerMon.Status == Status.Frozen)
+                {
+                    float f = playerRNG[2];
+                    if (UnityEngine.Random.value < CalculateProbability(f, SkipTurnChance))
+                    {
+                        ActivePlayerMon.FreezeAndSleepCounter--;
+                        playerChoice = -1;
+                    }
+                    else
+                    {
+                        yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: false);
+                    }
+                }
+                else
+                {
+                    ActivePlayerMon.FreezeAndSleepCounter--;
+                    playerChoice = -1;
+                }
+            } 
+            else if (ActivePlayerMon.Status == Status.Paralyzed)
+            {
+                float f = playerRNG[2];
+                if (UnityEngine.Random.value < CalculateProbability(f, SkipTurnChance))
+                {
+                    playerChoice = -1;
+                }
+                else
+                {
+                    yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: false);
+                }
+            }
+        }
+        Debug.Log("Starting enemy turn");
+        if (enemyChoice < 4)
+        {
+            if (ActiveEnemyMon.Status == Status.Sleep || ActiveEnemyMon.Status == Status.Frozen)
+            {
+                if (ActiveEnemyMon.FreezeAndSleepCounter <= 0)
+                {
+                    ActiveEnemyMon.Status = Status.None;
+                    yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: true);
+                }
+                else if (ActiveEnemyMon.Status == Status.Frozen)
+                {
+                    if (UnityEngine.Random.value < SkipTurnChance / 100f)
+                    { 
+                        ActiveEnemyMon.FreezeAndSleepCounter--;
+                        enemyChoice = -1;
+                    }
+                    else
+                    {
+                        yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: true);
+                    }
+                }
+                else
+                {
+                    ActiveEnemyMon.FreezeAndSleepCounter--;
+                    enemyChoice = -1;
+                }
+            }
+            else if (ActiveEnemyMon.Status == Status.Paralyzed)
+            {
+                if (UnityEngine.Random.value < SkipTurnChance / 100f)
+                {
+                    enemyChoice = -1;
+                }
+                else
+                {
+                    yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: true);
+                }
+            }
+        }
 
-        bool playerMovesFirst = true; // check which move priority is higher, or pokemon speed if they are equal
+
+        bool playerMovesFirst = true; // check which move priority is higher, or pokemon speed if they are equal.
+        if(playerChoice < 4 && playerChoice >= 0 && enemyChoice < 4 && enemyChoice >= 0)
+        {
+            playerMovesFirst = ActivePlayerMon.GetMove(playerChoice).Data.Priority >= ActiveEnemyMon.GetMove(enemyChoice).Data.Priority;
+        }
+
+
         if(playerMovesFirst)
         {
+            Debug.Log("Player goes first");
             foreach (BattleAction action in PlayerMovesFirst(playerChoice, enemyChoice, playerRNG))
             {
                 yield return action;
@@ -148,64 +253,159 @@ public class BattleManager : MonoBehaviour
         }
         else
         {
+            Debug.Log("Enemy goes first");
             foreach (BattleAction action in EnemyMovesFirst(playerChoice, enemyChoice, playerRNG))
             {
                 yield return action;
             }
         }
 
+        Debug.Log("Ending player turn");
+        foreach (BattleAction action in EndTurn(ActivePlayerMon)) 
+        {
+            yield return action;
+        }
+        Debug.Log("Ending enemy turn");
+        foreach (BattleAction action in EndTurn(ActiveEnemyMon))
+        {
+            yield return action;
+        }
+
         yield break;
     }
 
+    private BattleAction Switch(int i, bool isEnemy = false)
+    {
+        if (isEnemy)
+        {
+            ActiveEnemyMon = EnemyTeam[i];
+        } 
+        else
+        {
+            ActivePlayerMon = PlayerTeam[i];
+        }
+        return new BattleAction(BattleAction.ActionType.Switch, performedByEnemy: isEnemy);
+    }
+
+    private IEnumerable<BattleAction> DeathCheck(bool isEnemy = false)
+    {
+        Pokemon pokemon = (isEnemy? ActiveEnemyMon : ActivePlayerMon);
+        if (pokemon.IsDead) 
+        {
+            Debug.Log($"{pokemon.Stats.Name} died");
+            yield return new BattleAction(BattleAction.ActionType.Died, performedByEnemy: isEnemy);
+            if (WinCheck(!isEnemy))
+            {
+                Debug.Log("Battle over");
+                yield return new BattleAction(BattleAction.ActionType.BattleWon, performedByEnemy: !isEnemy);
+            }
+            else
+            {
+                Debug.Log("Switching mon");
+                // int i = gamecontroller.requestSwitch
+                yield return Switch(1, isEnemy);
+            }
+        }
+
+    }
+
+    private bool WinCheck(bool isEnemy)
+    {
+        // return false if there is anyone on the team still alive
+        if (isEnemy)
+        {
+            // if player team all dead, enemy wins
+            return !PlayerTeam.Any(team => !team.IsDead);
+        }
+        else
+        {
+            // if enemy team all dead, player wins
+            return !EnemyTeam.Any(team => !team.IsDead);
+        }
+    }
+
+    
+
     public IEnumerable<BattleAction> EndTurn(Pokemon pokemon)
     {
-        if (pokemon.Status == Status.Burn)
+        if (pokemon.IsDead) yield break;
+
+        if (pokemon.Status == Status.Burned)
         {
             pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / BurnDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
-        if (pokemon.Status == Status.Poison)
+        if (pokemon.Status == Status.Poisoned)
         {
             pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / PoisonDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
-        if (pokemon.Status == Status.BadPoison)
+        if (pokemon.Status == Status.BadlyPoisoned)
         {
             pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / (pokemon.BadPoisonCounter / 16f)));
             pokemon.BadPoisonCounter++;
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
+
+        foreach (BattleAction action in DeathCheck(pokemon.IsEnemy))
+        {
+            yield return action;
+        }
     }
 
     private IEnumerable<BattleAction> PlayerMovesFirst(int playerChoice, int enemyChoice, float[] playerRNG)
     {
-        if (playerChoice < 4)
+        if(playerChoice < 0)
+        {
+            Debug.Log("Did nothing");
+            yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: false);
+        }
+        else if (playerChoice < 4)
         {
             Move playerMove = ActivePlayerMon.GetMove(playerChoice);
             Queue<bool> playerRNGresult = new Queue<bool>();
             for (int i = 0; i < playerMove.GetAccuracy().Length; i++)
             {
-                float probability = CalculateProbability(playerRNG[i], playerMove.GetAccuracy(i));
-                Debug.Log($"Probability {i}: {probability}");
-                if (UnityEngine.Random.value <= probability) playerRNGresult.Enqueue(true);
-                else playerRNGresult.Enqueue(false);
+                if (playerMove.GetAccuracy(i) == 100)
+                {
+                    playerRNGresult.Enqueue(true);
+                }
+                else
+                {
+                    float probability = CalculateProbability(playerRNG[i], playerMove.GetAccuracy(i));
+                    Debug.Log($"Probability {i}: {probability}");
+                    if (UnityEngine.Random.value <= probability) playerRNGresult.Enqueue(true);
+                    else playerRNGresult.Enqueue(false);
+                }
             }
             foreach (BattleAction action in PerformMove(playerMove, ActiveEnemyMon, playerRNGresult))
             {
                 yield return action;
             }
         }
-        if (enemyChoice < 4)
+        if (enemyChoice < 0)
+        {
+            Debug.Log("Did nothing");
+            yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: true);
+        }
+        else if (enemyChoice < 4)
         {
             Move enemyMove = ActiveEnemyMon.GetMove(enemyChoice);
             Queue<bool> enemyRNGresult = new Queue<bool>();
             for (int i = 0; i < enemyMove.GetAccuracy().Length; i++)
             {
-                float probability = enemyMove.GetAccuracy(i) / 100f;
-                if (UnityEngine.Random.value <= probability) enemyRNGresult.Enqueue(true);
-                else enemyRNGresult.Enqueue(false);
+                if (enemyMove.GetAccuracy(i) == 100)
+                {
+                    enemyRNGresult.Enqueue(true);
+                }
+                else
+                {
+                    float probability = enemyMove.GetAccuracy(i) / 100f;
+                    if (UnityEngine.Random.value <= probability) enemyRNGresult.Enqueue(true);
+                    else enemyRNGresult.Enqueue(false);
+                }
             }
-            foreach (BattleAction action in PerformMove(enemyMove, ActiveEnemyMon, enemyRNGresult))
+            foreach (BattleAction action in PerformMove(enemyMove, ActivePlayerMon, enemyRNGresult))
             {
                 yield return action;
             }
@@ -214,33 +414,58 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerable<BattleAction> EnemyMovesFirst(int playerChoice, int enemyChoice, float[] playerRNG)
     {
-        if (playerChoice < 4)
+        if (enemyChoice < 0)
         {
-            Move playerMove = ActivePlayerMon.GetMove(playerChoice);
-            Queue<bool> playerRNGresult = new Queue<bool>();
-            for (int i = 0; i < playerMove.GetAccuracy().Length; i++)
-            {
-                float probability = CalculateProbability(playerRNG[i], playerMove.GetAccuracy(i));
-                Debug.Log($"Probability {i}: {probability}");
-                if (UnityEngine.Random.value <= probability) playerRNGresult.Enqueue(true);
-                else playerRNGresult.Enqueue(false);
-            }
-            foreach (BattleAction action in PerformMove(playerMove, ActiveEnemyMon, playerRNGresult))
-            {
-                yield return action;
-            }
+            Debug.Log("Did nothing");
+            yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: true);
         }
-        if (enemyChoice < 4)
+        else if (enemyChoice < 4)
         {
             Move enemyMove = ActiveEnemyMon.GetMove(enemyChoice);
             Queue<bool> enemyRNGresult = new Queue<bool>();
             for (int i = 0; i < enemyMove.GetAccuracy().Length; i++)
             {
-                float probability = enemyMove.GetAccuracy(i) / 100f;
-                if (UnityEngine.Random.value <= probability) enemyRNGresult.Enqueue(true);
-                else enemyRNGresult.Enqueue(false);
+                if (enemyMove.GetAccuracy(i) == 100)
+                {
+                    enemyRNGresult.Enqueue(true);
+                }
+                else
+                {
+                    float probability = enemyMove.GetAccuracy(i) / 100f;
+                    if (UnityEngine.Random.value <= probability) enemyRNGresult.Enqueue(true);
+                    else enemyRNGresult.Enqueue(false);
+                }
             }
-            foreach (BattleAction action in PerformMove(enemyMove, ActiveEnemyMon, enemyRNGresult))
+            foreach (BattleAction action in PerformMove(enemyMove, ActivePlayerMon, enemyRNGresult))
+            {
+                yield return action;
+            }
+        }
+
+        if (playerChoice < 0)
+        {
+            Debug.Log("Did nothing");
+            yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: false);
+        }
+        else if (playerChoice < 4)
+        {
+            Move playerMove = ActivePlayerMon.GetMove(playerChoice);
+            Queue<bool> playerRNGresult = new Queue<bool>();
+            for (int i = 0; i < playerMove.GetAccuracy().Length; i++)
+            {
+                if (playerMove.GetAccuracy(i) == 100)
+                {
+                    playerRNGresult.Enqueue(true);
+                }
+                else
+                {
+                    float probability = CalculateProbability(playerRNG[i], playerMove.GetAccuracy(i));
+                    Debug.Log($"Probability {i}: {probability}");
+                    if (UnityEngine.Random.value <= probability) playerRNGresult.Enqueue(true);
+                    else playerRNGresult.Enqueue(false);
+                }
+            }
+            foreach (BattleAction action in PerformMove(playerMove, ActiveEnemyMon, playerRNGresult))
             {
                 yield return action;
             }
@@ -249,7 +474,10 @@ public class BattleManager : MonoBehaviour
 
     private IEnumerable<BattleAction> PerformMove(Move move, Pokemon target, Queue<bool> RNGresult)
     {
+        if (target.IsDead || move.Owner.IsDead) yield break;
         // do player move if hit, else return miss action
+        Debug.Log("Performing move");
+        yield return new BattleAction(BattleAction.ActionType.UseMove, performedByEnemy: move.Owner.IsEnemy);
         if (RNGresult.Dequeue())
         {
             Debug.Log("Move Hit!");
@@ -262,6 +490,11 @@ public class BattleManager : MonoBehaviour
         {
             Debug.Log("Move Missed!");
             yield return new BattleAction(BattleAction.ActionType.Miss);
+        }
+        // Check if the move killed and stuff
+        foreach(BattleAction action in DeathCheck(target.IsEnemy))
+        {
+            yield return action;
         }
     }
 
@@ -282,13 +515,16 @@ public readonly struct BattleAction
 {
     public enum ActionType
     {
+        UseMove,
         Miss,
         Attack,
         Debuff, 
         DebuffCured,
         Switch,
         DoNothing,
-        TakeDamage
+        TakeDamage,
+        Died,
+        BattleWon
     }
     public Effectiveness Effectiveness { get; }
     public ActionType Type { get; }
@@ -338,11 +574,11 @@ public enum PokeType
 public enum Status
 {
     None,
-    Burn,
-    Freeze,
-    Paralysis,
-    Poison,
-    BadPoison,
+    Burned,
+    Frozen,
+    Paralyzed,
+    Poisoned,
+    BadlyPoisoned,
     Sleep
 }
 

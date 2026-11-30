@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class GameController : MonoBehaviour
@@ -12,8 +13,8 @@ public class GameController : MonoBehaviour
         // Player Team
         BattleManager.PlayerTeam = new Pokemon[]
         {
-            new Pikachu(new Move[] { new Tackle() }),
-            new Pikachu(new Move[] { new DebugMove() }),
+            new Pikachu(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }),
+            new Pikachu(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }),
         };
 
         BattleManager.ActivePlayerMon = BattleManager.PlayerTeam[0];
@@ -21,8 +22,8 @@ public class GameController : MonoBehaviour
         // Enemy Team
         BattleManager.EnemyTeam = new Pokemon[]
         {
-            new Pikachu(new Move[] { new Tackle() }),
-            new Pikachu(new Move[] { new DebugMove() }),
+            new Pikachu(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }, true),
+            new Pikachu(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }, true),
         };
 
         BattleManager.ActiveEnemyMon = BattleManager.EnemyTeam[0];
@@ -44,14 +45,13 @@ public class GameController : MonoBehaviour
         InitializeBattle();
         TurnFlow(0);
         Debug.Log("This goes when the function waits");
-        UIManager.PrintText("    This is a test! I hope it works!   ");
     }
 
     private void Update()
     {
-        if (Input.anyKeyDown)
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            UIManager.PrintText("    This is a test! I hope it works!   ");
+            UIManager.CancelPrint();
         }
     }
 
@@ -62,17 +62,114 @@ public class GameController : MonoBehaviour
     /// </summary>
     private async void TurnFlow(int playerChoice)
     {
-        Debug.Log("Starting Animation!");
-        UIManager.PlayerBar.SetHealthAnimated(0.5f);
-        while (!UIManager.PlayerBar.FinishedAnimation)
-        {
-            await Awaitable.NextFrameAsync();
-        }
-        Debug.Log("Finished animation!");
 
         Debug.Log("requesting qte");
-        float result = await QTEManager.PerformQTE();
-        Debug.Log($"Got RNG: {result}");
+        float result1 = await QTEManager.PerformQTE();
+        Debug.Log($"Got RNG: {result1}");
+        Debug.Log("requesting qte");
+        float result2 = await QTEManager.PerformQTE();
+        Debug.Log($"Got RNG: {result2}");
+        Debug.Log("requesting qte");
+        float result3 = await QTEManager.PerformQTE();
+        Debug.Log($"Got RNG: {result3}");
+
+        float[] playerRNG = new float[] { result1, result2, result3 };
+        int enemyChoice = UnityEngine.Random.Range(0, 6);
+
+        Debug.Log($"Player: {playerChoice} Enemy: {enemyChoice}");
+        foreach (BattleAction action in BattleManager.PerformTurn(playerChoice, enemyChoice, playerRNG))
+        {
+            Debug.Log($"Action: {action.Type}, Enemy did it: {action.PerformedByEnemy}");
+            Pokemon actionOwner = action.PerformedByEnemy ? BattleManager.ActiveEnemyMon : BattleManager.ActivePlayerMon;
+            Pokemon target = action.PerformedByEnemy ? BattleManager.ActivePlayerMon : BattleManager.ActiveEnemyMon;
+            int choice = action.PerformedByEnemy ? enemyChoice : playerChoice;
+
+            switch (action.Type)
+            {
+                case BattleAction.ActionType.UseMove:
+                    await UIManager.PrintTextAsync($"{actionOwner} used {actionOwner.GetMove(choice)}!");
+                    break;
+                case BattleAction.ActionType.Miss:
+                    await UIManager.PrintTextAsync("The move missed!");
+                    break;
+                case BattleAction.ActionType.Attack:
+                    Debug.Log("Controller: Starting Animation!");
+                    try
+                    {
+                        if (action.PerformedByEnemy)
+                            await UIManager.PlayerBar.SetHealthAnimatedAsync(target.GetPercentHP());
+                        else
+                            await UIManager.EnemyBar.SetHealthAnimatedAsync(target.GetPercentHP());
+                    }
+                    catch (Exception e)
+                    {
+                        throw e;
+                    }
+                    Debug.Log("Controller: Finished Animation!");
+
+                    switch (action.Effectiveness)
+                    {
+                        case Effectiveness.SuperEffective:
+                            await UIManager.PrintTextAsync("It was super effective!");
+                            break;
+                        case Effectiveness.NotEffective:
+                            await UIManager.PrintTextAsync("It wasn't very effective...");
+                            break;
+                        case Effectiveness.NoEffect:
+                            await UIManager.PrintTextAsync("The move had no effect.");
+                            break;
+                    }
+                    break;
+                case BattleAction.ActionType.Debuff:
+                    await UIManager.PrintTextAsync($"{target} {DebuffString(target.Status)}!");
+                    break;
+                case BattleAction.ActionType.DebuffCured:
+                    Debug.Log("Controller: No longer debuffed");
+                    break;
+                case BattleAction.ActionType.Switch:
+                    if (action.PerformedByEnemy)
+                        UIManager.EnemyBar.HealthPercentage = actionOwner.GetPercentHP();
+                    else
+                        UIManager.PlayerBar.HealthPercentage = actionOwner.GetPercentHP();
+                    Debug.Log("Controller: Switched pokemon sprite");
+                    break;
+                case BattleAction.ActionType.DoNothing:
+                    await UIManager.PrintTextAsync($"{actionOwner} couldn't move!");
+                    break;
+                case BattleAction.ActionType.TakeDamage:
+                    if (action.PerformedByEnemy)
+                        await UIManager.EnemyBar.SetHealthAnimatedAsync(actionOwner.GetPercentHP());
+                    else
+                        await UIManager.PlayerBar.SetHealthAnimatedAsync(actionOwner.GetPercentHP());
+                    break;
+                case BattleAction.ActionType.Died:
+                    UIManager.PrintText($"{actionOwner} fainted!");
+                    // UImanager.moveoffscreen(performedbyenemy);
+                    break;
+                case BattleAction.ActionType.BattleWon:
+                    Debug.Log("Controller: Battle won");
+                    break;
+                default: break;
+            }
+        }
+    }
+
+    private string DebuffString(Status status)
+    {
+        switch (status)
+        {
+            case Status.Burned:
+            case Status.Frozen:
+            case Status.Paralyzed:
+            case Status.Poisoned:
+                return $"was {status}";
+            case Status.BadlyPoisoned:
+                return "was Badly Poisoned";
+            case Status.Sleep:
+                return "fell asleep";
+            default:
+                return "error";
+        }
     }
 
     private enum Button

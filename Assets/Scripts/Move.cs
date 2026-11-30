@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public abstract class Move
@@ -13,12 +12,12 @@ public abstract class Move
         public int Accuracy { get; }
         public Status Status { get; }
         public int StatusAccuracy { get; }
+        public int Priority { get; }
         public int PowerPoints { get; }
-        public string Description { get; }
         public PokeType Type { get; }
 
         // Constructor
-        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", Status status = Status.None, int statusAccuracy = 100, string description = "")
+        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100)
         {
             if (accuracy > 100 || accuracy < 0 || statusAccuracy > 100 || statusAccuracy < 0) throw new ArgumentException("Accuracy must be between 0 and 100");
             if (power < 0 || powerPoints < 0) throw new ArgumentException("Move values must be positive");
@@ -28,9 +27,9 @@ public abstract class Move
             Accuracy = accuracy;
             PowerPoints = powerPoints;
             Type = type;
+            Priority = priority;
             Status = status;
             StatusAccuracy = statusAccuracy;
-            Description = description;
         }
 
         public override string ToString() => $"Move name: {Name}, Power: {Power}, Accuracy: {Accuracy}, PP: {PowerPoints}";
@@ -41,14 +40,14 @@ public abstract class Move
     public abstract MoveData Data { get; }
     public Pokemon Owner { get; set; }
 
-    public float[] GetAccuracy()
+    public int[] GetAccuracy()
     {
-        return new float[] { Data.Accuracy, Data.StatusAccuracy };
+        return new int[] { Data.Accuracy, Data.StatusAccuracy };
     }
 
-    public float GetAccuracy(int i)
+    public int GetAccuracy(int i)
     {
-        float[] acc = GetAccuracy();
+        int[] acc = GetAccuracy();
         if (i >= acc.Length) throw new ArgumentOutOfRangeException($"No accuracy found at index {i}");
         return acc[i];
     }
@@ -59,6 +58,11 @@ public abstract class Move
     public Move()
     {
         manager = UnityEngine.GameObject.FindGameObjectWithTag("BattleManager").GetComponent<BattleManager>();
+    }
+
+    public override string ToString()
+    {
+        return Data.Name;
     }
 
     // ---------- Move actions ----------
@@ -84,7 +88,9 @@ public abstract class Move
     /// </summary>
     protected BattleAction Attack(Pokemon target)
     {
-        target.ModifyHP(manager.CalculateDamage(this, Owner, target, out float effectiveness));
+        int amount = manager.CalculateDamage(this, Owner, target, out float effectiveness);
+        Debug.Log($"Attacking: {amount}");
+        target.ModifyHP(amount);
         Effectiveness e;
         if (effectiveness == 0) e = Effectiveness.NoEffect;
         else if (effectiveness > 1) e = Effectiveness.SuperEffective;
@@ -96,30 +102,31 @@ public abstract class Move
     // WIP
     protected BattleAction Debuff(Pokemon target, Status status)
     {
-        if (status == Status.Poison && target.Status == Status.Poison)
+        Debug.Log($"Debuffing: {status}");
+        if (status == Status.Poisoned && target.Status == Status.Poisoned)
         {
-            status = Status.BadPoison;
+            status = Status.BadlyPoisoned;
             target.BadPoisonCounter = 1;
         }
         target.Status = status;
-        if (status == Status.Freeze) target.FreezeAndSleepCounter = 3;
+        if (status == Status.Frozen) target.FreezeAndSleepCounter = 3;
         if (status == Status.Sleep) target.FreezeAndSleepCounter = UnityEngine.Random.Range(1, 4);
         return new BattleAction(BattleAction.ActionType.Debuff, performedByEnemy: Owner.IsEnemy);
     }
 
     protected bool CanDebuff(Pokemon target, Status status)
     {
-        if (target.Status != Status.None || (target.Status == Status.Poison && status != Status.Poison)) return false;
+        if (target.Status != Status.None || (target.Status == Status.Poisoned && status != Status.Poisoned)) return false;
         switch (status)
         {
-            case Status.Poison:
-            case Status.BadPoison:
+            case Status.Poisoned:
+            case Status.BadlyPoisoned:
                 return (target.Stats.Type1 != PokeType.Poison || target.Stats.Type2 != PokeType.Poison);
-            case Status.Burn:
+            case Status.Burned:
                 return (target.Stats.Type1 != PokeType.Fire || target.Stats.Type2 != PokeType.Fire);
-            case Status.Paralysis:
+            case Status.Paralyzed:
                 return (target.Stats.Type1 != PokeType.Electric || target.Stats.Type2 != PokeType.Electric);
-            case Status.Freeze:
+            case Status.Frozen:
                 return (target.Stats.Type1 != PokeType.Ice || target.Stats.Type2 != PokeType.Ice);
             default:
                 return true;

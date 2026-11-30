@@ -5,7 +5,10 @@ TagManager:
   serializedVersion: 3
   tags:
   - BattleManager
-  - Button
+  - MoveMenu
+  - PokeMenu
+  - OptionMenu
+  - BackButton
   layers:
   - Default
   - TransparentFX

@@ -17,7 +17,7 @@ perform turn
 3. If player chose a move:
 	a. check what rng is required to perform move
 	b. perform qtes to get rng 
-	c. 1 extra qte in case of sleep/freeze (sleep is a turn count)
+	c. 1 extra qte in case of paralysis/freeze (sleep is a turn count)
 4. give rng and selected moves to battleManager
 5. battlemanager performs turn using moves and rng and returns turn result in struct(?)
 6. use data in turnresult struct to perform animations
