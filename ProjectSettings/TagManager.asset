@@ -9,6 +9,10 @@ TagManager:
   - PokeMenu
   - OptionMenu
   - BackButton
+  - LeftBoundry
+  - RightBoundry
+  - Canvas
+  - QTEDisplay
   layers:
   - Default
   - TransparentFX

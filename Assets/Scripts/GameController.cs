@@ -68,6 +68,7 @@ public class GameController : MonoBehaviour
     {
         waitingForInput = false;
         UIManager.SwitchMenu(UIManager.Menu.None);
+        // UIManager: hide all menu
 
         float[] playerRNG = new float[] { 1, 1, 1 };
         bool[] required = BattleManager.RequiredRNG(playerChoice);
