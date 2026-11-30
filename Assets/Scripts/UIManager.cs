@@ -79,7 +79,7 @@ public class UIManager : MonoBehaviour
         yield break;
     }
 
-    public void UpdateMoveDescriptionText(string text)
+    public void UpdateDescriptionText(string text)
     {
         //its like one line of code wow
         moveDescriptionText.text = text;

@@ -259,7 +259,7 @@ public class GameController : MonoBehaviour
         Move move = BattleManager.ActivePlayerMon.GetMove(i);
         if (move != null) // dont't call if there is no move here
         {
-            UIManager.UpdateMoveDescriptionText(move.Data + "\n\n" + move.Data.moveDescription);
+            UIManager.UpdateDescriptionText(move.Data + "\n\n" + move.Data.moveDescription);
             // UIManager.SetMoveDescription(move);
         }
     }
@@ -267,7 +267,7 @@ public class GameController : MonoBehaviour
     public void MouseExitButton()
     {
         //blank = nothing
-        UIManager.UpdateMoveDescriptionText("");
+        UIManager.UpdateDescriptionText("");
         // UIManager.ClearMoveDescription();
     }
 }
