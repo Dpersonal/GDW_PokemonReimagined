@@ -32,7 +32,7 @@ public class QTEManager : MonoBehaviour
 
         //spawn crosshair
         GameObject cross = Instantiate(crossHair, new Vector3(0, 0), Quaternion.identity);
-        //cross.transform.SetParent(canvas.transform, false);
+        cross.GetComponent<SpriteRenderer>().sortingOrder = 5;
         //a while loop that works each frame
         while (elapsed < duration)
         {
@@ -45,7 +45,6 @@ public class QTEManager : MonoBehaviour
             {
                 //when SPACE is pressed destroy the crosshair and return value between 0-1
                 Destroy(cross);
-                moveButtons.SetActive(true);
                 QTEDisplay.SetActive(false);
 
                 if (elapsed <= duration / 2)
@@ -66,7 +65,6 @@ public class QTEManager : MonoBehaviour
         //if nothing is pressed then return miss
         Destroy(cross);
         Debug.Log("Miss");
-        moveButtons.SetActive(true);
         QTEDisplay.SetActive(false);
         return 0;
     }
