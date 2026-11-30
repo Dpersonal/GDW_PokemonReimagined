@@ -20,20 +20,15 @@ public class UIManager : MonoBehaviour
             Debug.Log(sprite.name);
         }
 
-        optionMenu = GameObject.FindGameObjectWithTag("OptionMenu");
-        moveMenu = GameObject.FindGameObjectWithTag("MoveMenu");
-        backButton = GameObject.FindGameObjectWithTag("BackButton");
-        
-        Debug.Log($"{optionMenu.name}, {moveMenu.name}");
     }
 
 
     public HealthBar PlayerBar;
     public HealthBar EnemyBar;
 
-    private GameObject optionMenu;
-    private GameObject moveMenu;
-    private GameObject backButton;
+    [SerializeField] private GameObject optionMenu;
+    [SerializeField] private GameObject moveMenu;
+    [SerializeField] private GameObject backButton;
 
     // Menu Switcher
     public enum Menu
