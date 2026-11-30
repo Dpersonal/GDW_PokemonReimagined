@@ -9,6 +9,6 @@ public sealed class DebugMove : Move
         powerPoints: 10,
         type: PokeType.Ground,
         name: "SuperEffectiveMove",
-        description: "Hi"
+        description: "This one is super effective"
     );
 }

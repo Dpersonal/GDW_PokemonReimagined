@@ -79,31 +79,10 @@ public class UIManager : MonoBehaviour
         yield break;
     }
 
-    public void UpdateMoveDescriptionText(int button)
+    public void UpdateMoveDescriptionText(string text)
     {
-        switch (button)
-        {
-            case 1:
-                Debug.Log("hi");
-                //this code will need to actually get the description of the moves according to the number (1 through 4)
-                //also we need to check if it even HAS a move and try catch that probably, and on a catch just set the text to nothing
-                moveDescriptionText.text = "Hi";
-                break;
-            case 2:
-                moveDescriptionText.text = "Hello";
-                break;
-            case 3:
-                moveDescriptionText.text = "Casts a nuclear bomb on the opposing pokemon";
-                break;
-            case 4:
-                //yeah so this will need a way to actually get the moves description
-                moveDescriptionText.text = "This is a long piece of text to test out how long we can make descriptions and if they can fit. This move does a lot of things. I wrote a lot here because this is for testing how long the description can be. Woah.";
-                break;
-            default:
-                moveDescriptionText.text = "";
-                break;
-        }
-
+        //its like one line of code wow
+        moveDescriptionText.text = text;
     }
 
     // -------------------------------------------------------

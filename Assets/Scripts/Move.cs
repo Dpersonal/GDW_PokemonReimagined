@@ -14,6 +14,7 @@ public abstract class Move
         public int StatusAccuracy { get; }
         public int Priority { get; }
         public int PowerPoints { get; }
+        public string moveDescription { get;  }
         public PokeType Type { get; }
 
         // Constructor
@@ -30,9 +31,10 @@ public abstract class Move
             Priority = priority;
             Status = status;
             StatusAccuracy = statusAccuracy;
+            moveDescription = description;
         }
 
-        public override string ToString() => $"Move name: {Name}, Power: {Power}, Accuracy: {Accuracy}, PP: {PowerPoints}";
+        public override string ToString() => $"Move name: {Name}\nPower: {Power}\nAccuracy: {Accuracy}\nPP: {PowerPoints}";
 
     }
 

@@ -7,6 +7,6 @@ public sealed class DebugMove2 : Move
             powerPoints: 10,
             type: PokeType.Flying,
             name: "NotEffectiveMove",
-            description: "Oh no :("
+            description: "This one is not effective"
         );
 }
