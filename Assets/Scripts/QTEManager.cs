@@ -13,8 +13,8 @@ public class QTEManager : MonoBehaviour
     //used for setting the exact spots for start and stop of QTE
     //not needed if using same screen ratios
     //if not using set positions in while loop
-    private GameObject LB;
-    private GameObject RB;
+    [SerializeField] private GameObject LB;
+    [SerializeField] private GameObject RB;
 
     public async Awaitable<float> PerformQTE() // add arguments as needed
     {
@@ -24,21 +24,15 @@ public class QTEManager : MonoBehaviour
         //value gives 1 if lerp is 0.5 and 0 if lerp is 0 or 1
         float elapsed = 0;
         float number = 0;
-        //diable move buttons
-        moveButtons = GameObject.FindGameObjectWithTag("MoveMenu");
-        moveButtons.SetActive(false);
 
         QTEDisplay.SetActive(true);
 
         //get canvas for displaying crosshair
-        canvas = GameObject.FindGameObjectWithTag("Canvas");
-
-        LB = GameObject.FindGameObjectWithTag("LeftBoundry");
-        RB = GameObject.FindGameObjectWithTag("RightBoundry");
+        // canvas = GameObject.FindGameObjectWithTag("Canvas");
 
         //spawn crosshair
         GameObject cross = Instantiate(crossHair, new Vector3(0, 0), Quaternion.identity);
-        cross.transform.SetParent(canvas.transform, false);
+        //cross.transform.SetParent(canvas.transform, false);
         //a while loop that works each frame
         while (elapsed < duration)
         {
