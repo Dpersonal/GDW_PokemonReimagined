@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 
 public class GameController : MonoBehaviour
@@ -30,6 +32,7 @@ public class GameController : MonoBehaviour
 
         // UIManager.SwitchActive(Pokemon pokemon, bool IsEnemy = false);
         waitingForInput = true;
+        UIManager.PrintText($"What will {BattleManager.ActivePlayerMon.Stats.Name} do?");
     }
 
     private void Awake()
@@ -43,7 +46,7 @@ public class GameController : MonoBehaviour
     private void Start()
     {
         InitializeBattle();
-        TurnFlow(0);
+
         Debug.Log("This goes when the function waits");
     }
 
@@ -65,9 +68,9 @@ public class GameController : MonoBehaviour
         waitingForInput = false;
         // UIManager: hide all menu
 
-
         float[] playerRNG = new float[] { 1, 1, 1 };
         bool[] required = BattleManager.RequiredRNG(playerChoice);
+        if (required.Any((bool b) => b)) UIManager.PrintText("Get Ready!");
         for (int i = 0; i < required.Length; i++)
         {
             if (required[i])
@@ -146,7 +149,7 @@ public class GameController : MonoBehaviour
                         await UIManager.PlayerBar.SetHealthAnimatedAsync(actionOwner.GetPercentHP());
                     break;
                 case BattleAction.ActionType.Died:
-                    UIManager.PrintText($"{actionOwner} fainted!");
+                    await UIManager.PrintTextAsync($"{actionOwner} fainted!");
                     // UImanager.moveoffscreen(performedbyenemy);
                     break;
                 case BattleAction.ActionType.BattleWon:
@@ -251,6 +254,7 @@ public class GameController : MonoBehaviour
 
     public void MouseEnterButton(int i)
     {
+        Debug.Log("test");
         Move move = BattleManager.ActivePlayerMon.GetMove(i);
         if (move != null) // dont't call if there is no move here
         {
