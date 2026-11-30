@@ -69,7 +69,7 @@ public class BattleManager : MonoBehaviour
 
 
     // ------------- Pokemon Teams --------------
-    private Pokemon[] _playerTeam = new Pokemon[6];
+    private Pokemon[] _playerTeam = new Pokemon[] { null, null, null, null, null, null };
     public Pokemon[] PlayerTeam
     {
         get { return _playerTeam; }
@@ -79,7 +79,10 @@ public class BattleManager : MonoBehaviour
             {
                 throw new ArgumentException("Pokemon Team may not exceed 6 Pokemon");
             }
-            _playerTeam = value; 
+            for (int i = 0; i < value.Length; i++)
+            {
+                _playerTeam[i] = value[i];
+            }
         }
     }
 
@@ -93,7 +96,7 @@ public class BattleManager : MonoBehaviour
     }
 
 
-    private Pokemon[] _enemyTeam = new Pokemon[6];
+    private Pokemon[] _enemyTeam = new Pokemon[] { null, null, null, null, null, null };
     public Pokemon[] EnemyTeam
     {
         get{ return _enemyTeam; }
@@ -103,7 +106,10 @@ public class BattleManager : MonoBehaviour
             {
                 throw new ArgumentException("Pokemon Team may not exceed 6 Pokemon");
             }
-            _enemyTeam = value; 
+            for (int i = 0; i < value.Length; i++)
+            {
+                _enemyTeam[i] = value[i];
+            }
         }
     }
 
@@ -278,11 +284,28 @@ public class BattleManager : MonoBehaviour
     {
         if (isEnemy)
         {
-            ActiveEnemyMon = EnemyTeam[i];
+            if (EnemyTeam[i] != null) 
+                ActiveEnemyMon = EnemyTeam[i];
         } 
         else
         {
-            ActivePlayerMon = PlayerTeam[i];
+            if (PlayerTeam[i] != null)
+                ActivePlayerMon = PlayerTeam[i];
+        }
+        return new BattleAction(BattleAction.ActionType.Switch, performedByEnemy: isEnemy);
+    }
+
+    private BattleAction Switch(Pokemon pokemon, bool isEnemy = false) 
+    {
+        if (isEnemy)
+        {
+            if (EnemyTeam.Contains(pokemon))
+                ActiveEnemyMon = pokemon;
+        }
+        else
+        {
+            if (PlayerTeam.Contains(pokemon))
+                ActivePlayerMon = pokemon;
         }
         return new BattleAction(BattleAction.ActionType.Switch, performedByEnemy: isEnemy);
     }
@@ -303,7 +326,8 @@ public class BattleManager : MonoBehaviour
             {
                 Debug.Log("Switching mon");
                 // int i = gamecontroller.requestSwitch
-                yield return Switch(1, isEnemy);
+                Pokemon switchIn = (isEnemy ? EnemyTeam : PlayerTeam).First((Pokemon mon) => !mon.IsDead);
+                yield return Switch(switchIn, isEnemy);
             }
         }
 
@@ -332,17 +356,17 @@ public class BattleManager : MonoBehaviour
 
         if (pokemon.Status == Status.Burned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / BurnDamage));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * BurnDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
         if (pokemon.Status == Status.Poisoned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / PoisonDamage));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * PoisonDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
         if (pokemon.Status == Status.BadlyPoisoned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / (pokemon.BadPoisonCounter / 16f)));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * (pokemon.BadPoisonCounter / 16f)));
             pokemon.BadPoisonCounter++;
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }

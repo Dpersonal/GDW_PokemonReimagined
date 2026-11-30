@@ -5,9 +5,10 @@ public sealed class Tackle : Move
     public override MoveData Data => new MoveData
     (
         power: 40, 
-        accuracy: 60, 
+        accuracy: 90, 
         powerPoints: 35, 
         type: PokeType.Normal,
+        status: Status.Burned,
         name: "Tackle"
     );
 

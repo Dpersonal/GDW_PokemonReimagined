@@ -62,24 +62,27 @@ public class GameController : MonoBehaviour
     /// </summary>
     private async void TurnFlow(int playerChoice)
     {
+        waitingForInput = false;
+        // UIManager: hide all menu
 
-        Debug.Log("requesting qte");
-        float result1 = await QTEManager.PerformQTE();
-        Debug.Log($"Got RNG: {result1}");
-        Debug.Log("requesting qte");
-        float result2 = await QTEManager.PerformQTE();
-        Debug.Log($"Got RNG: {result2}");
-        Debug.Log("requesting qte");
-        float result3 = await QTEManager.PerformQTE();
-        Debug.Log($"Got RNG: {result3}");
 
-        float[] playerRNG = new float[] { result1, result2, result3 };
-        int enemyChoice = UnityEngine.Random.Range(0, 6);
+        float[] playerRNG = new float[] { 1, 1, 1 };
+        bool[] required = BattleManager.RequiredRNG(playerChoice);
+        for (int i = 0; i < required.Length; i++)
+        {
+            if (required[i])
+            {
+                Debug.Log("Controller: Requesting qte");
+                playerRNG[i] = await QTEManager.PerformQTE();
+                Debug.Log($"Controller: Got RNG: {playerRNG[i]}");
+            }
+        }
+        int enemyChoice = GetEnemyMove();
 
-        Debug.Log($"Player: {playerChoice} Enemy: {enemyChoice}");
+        Debug.Log($"Controller: Player: {playerChoice} Enemy: {enemyChoice}");
         foreach (BattleAction action in BattleManager.PerformTurn(playerChoice, enemyChoice, playerRNG))
         {
-            Debug.Log($"Action: {action.Type}, Enemy did it: {action.PerformedByEnemy}");
+            Debug.Log($"Controller: Action: {action.Type}, Enemy did it: {action.PerformedByEnemy}");
             Pokemon actionOwner = action.PerformedByEnemy ? BattleManager.ActiveEnemyMon : BattleManager.ActivePlayerMon;
             Pokemon target = action.PerformedByEnemy ? BattleManager.ActivePlayerMon : BattleManager.ActiveEnemyMon;
             int choice = action.PerformedByEnemy ? enemyChoice : playerChoice;
@@ -152,6 +155,20 @@ public class GameController : MonoBehaviour
                 default: break;
             }
         }
+
+        UIManager.PrintText($"What will {BattleManager.ActivePlayerMon.Stats.Name} do?");
+        waitingForInput = true;
+        // UIManager: switch to fight/select screen
+    }
+
+    private int GetEnemyMove()
+    {
+        int move = UnityEngine.Random.Range(0, 6);
+        while (!MoveIsValid(move, true))
+        {
+            move = UnityEngine.Random.Range(0, 6);
+        }
+        return move;
     }
 
     private string DebuffString(Status status)
@@ -195,7 +212,8 @@ public class GameController : MonoBehaviour
             case Button.Move4:
             case Button.Pokemon1:
             case Button.Pokemon2:
-                TurnFlow((int) button); 
+                if (MoveIsValid((int)button))
+                    TurnFlow((int) button); 
                 break;
             case Button.Fight:
                 // UIManager: switch to move select menu
@@ -215,5 +233,33 @@ public class GameController : MonoBehaviour
     public void PressedButton(int i)
     {
         PressedButton((Button)i);
+    }
+
+    public bool MoveIsValid(int i, bool isEnemy = false)
+    {
+        if (isEnemy)
+        {
+            if (i < 4) return BattleManager.ActiveEnemyMon.GetMove(i) != null;
+            else return BattleManager.EnemyTeam[i] != null && !BattleManager.EnemyTeam[i].IsDead;
+        }
+        else
+        {
+            if (i < 4) return BattleManager.ActivePlayerMon.GetMove(i) != null;
+            else return BattleManager.PlayerTeam[i] != null && !BattleManager.PlayerTeam[i].IsDead;
+        }
+    }
+
+    public void MouseEnterButton(int i)
+    {
+        Move move = BattleManager.ActivePlayerMon.GetMove(i);
+        if (move != null) // dont't call if there is no move here
+        {
+            // UIManager.SetMoveDescription(move);
+        }
+    }
+
+    public void MouseExitButton()
+    {
+        // UIManager.ClearMoveDescription();
     }
 }
