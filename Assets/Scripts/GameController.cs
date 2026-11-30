@@ -32,6 +32,7 @@ public class GameController : MonoBehaviour
 
         // UIManager.SwitchActive(Pokemon pokemon, bool IsEnemy = false);
         waitingForInput = true;
+        UIManager.SwitchMenu(UIManager.Menu.OptionMenu);
         UIManager.PrintText($"What will {BattleManager.ActivePlayerMon.Stats.Name} do?");
     }
 
@@ -66,7 +67,7 @@ public class GameController : MonoBehaviour
     private async void TurnFlow(int playerChoice)
     {
         waitingForInput = false;
-        // UIManager: hide all menu
+        UIManager.SwitchMenu(UIManager.Menu.None);
 
         float[] playerRNG = new float[] { 1, 1, 1 };
         bool[] required = BattleManager.RequiredRNG(playerChoice);
@@ -161,7 +162,7 @@ public class GameController : MonoBehaviour
 
         UIManager.PrintText($"What will {BattleManager.ActivePlayerMon.Stats.Name} do?");
         waitingForInput = true;
-        // UIManager: switch to fight/select screen
+        UIManager.SwitchMenu(UIManager.Menu.OptionMenu);
     }
 
     private int GetEnemyMove()
@@ -219,13 +220,13 @@ public class GameController : MonoBehaviour
                     TurnFlow((int) button); 
                 break;
             case Button.Fight:
-                // UIManager: switch to move select menu
+                UIManager.SwitchMenu(UIManager.Menu.MoveMenu);
                 break;
             case Button.Switch:
                 // UIManager: switch to pokemon select menu
                 break;
             case Button.Back:
-                // UIManager: switch to fight/switch menu
+                UIManager.SwitchMenu(UIManager.Menu.OptionMenu);
                 break;
             default:
                 Debug.LogWarning($"No functionality found for button {button}");
@@ -254,7 +255,6 @@ public class GameController : MonoBehaviour
 
     public void MouseEnterButton(int i)
     {
-        Debug.Log("test");
         Move move = BattleManager.ActivePlayerMon.GetMove(i);
         if (move != null) // dont't call if there is no move here
         {
