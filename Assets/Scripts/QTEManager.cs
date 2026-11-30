@@ -13,8 +13,8 @@ public class QTEManager : MonoBehaviour
     //used for setting the exact spots for start and stop of QTE
     //not needed if using same screen ratios
     //if not using set positions in while loop
-    private GameObject LB;
-    private GameObject RB;
+    [SerializeField] private GameObject LB;
+    [SerializeField] private GameObject RB;
 
     public async Awaitable<float> PerformQTE() // add arguments as needed
     {
@@ -24,21 +24,15 @@ public class QTEManager : MonoBehaviour
         //value gives 1 if lerp is 0.5 and 0 if lerp is 0 or 1
         float elapsed = 0;
         float number = 0;
-        //diable move buttons
-        moveButtons = GameObject.FindGameObjectWithTag("MoveMenu");
-        moveButtons.SetActive(false);
 
         QTEDisplay.SetActive(true);
 
         //get canvas for displaying crosshair
-        canvas = GameObject.FindGameObjectWithTag("Canvas");
-
-        LB = GameObject.FindGameObjectWithTag("LeftBoundry");
-        RB = GameObject.FindGameObjectWithTag("RightBoundry");
+        // canvas = GameObject.FindGameObjectWithTag("Canvas");
 
         //spawn crosshair
         GameObject cross = Instantiate(crossHair, new Vector3(0, 0), Quaternion.identity);
-        cross.transform.SetParent(canvas.transform, false);
+        cross.GetComponent<SpriteRenderer>().sortingOrder = 5;
         //a while loop that works each frame
         while (elapsed < duration)
         {
@@ -51,7 +45,6 @@ public class QTEManager : MonoBehaviour
             {
                 //when SPACE is pressed destroy the crosshair and return value between 0-1
                 Destroy(cross);
-                moveButtons.SetActive(true);
                 QTEDisplay.SetActive(false);
 
                 if (elapsed <= duration / 2)
@@ -72,7 +65,6 @@ public class QTEManager : MonoBehaviour
         //if nothing is pressed then return miss
         Destroy(cross);
         Debug.Log("Miss");
-        moveButtons.SetActive(true);
         QTEDisplay.SetActive(false);
         return 0;
     }
