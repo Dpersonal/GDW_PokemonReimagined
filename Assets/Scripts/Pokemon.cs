@@ -46,7 +46,7 @@ public abstract class Pokemon
     public void ModifyHP(int amount, bool isHeal = false)
     {
         if (amount < 0) Debug.LogWarning("Using a negative value may cause unintended behaviour. If you would like to increase HP, set isHeal to true instead.");
-        
+        Debug.Log($"HP change: {amount} Is Healing: {isHeal}");
         if (isHeal) HP += amount;
         else HP -= amount;
     }

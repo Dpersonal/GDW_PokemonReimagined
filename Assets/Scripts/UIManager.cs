@@ -18,6 +18,7 @@ public class UIManager : MonoBehaviour
         foreach (Sprite sprite in pokeSprites)
         {
             SpriteLookup.Add(sprite.name, sprite);
+            Debug.Log(sprite.name);
         }
     }
 

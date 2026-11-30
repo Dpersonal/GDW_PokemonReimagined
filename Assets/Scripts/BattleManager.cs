@@ -69,7 +69,7 @@ public class BattleManager : MonoBehaviour
 
 
     // ------------- Pokemon Teams --------------
-    private Pokemon[] _playerTeam = new Pokemon[6];
+    private Pokemon[] _playerTeam = new Pokemon[] { null, null, null, null, null, null };
     public Pokemon[] PlayerTeam
     {
         get { return _playerTeam; }
@@ -79,7 +79,10 @@ public class BattleManager : MonoBehaviour
             {
                 throw new ArgumentException("Pokemon Team may not exceed 6 Pokemon");
             }
-            _playerTeam = value; 
+            for (int i = 0; i < value.Length; i++)
+            {
+                _playerTeam[i] = value[i];
+            }
         }
     }
 
@@ -93,7 +96,7 @@ public class BattleManager : MonoBehaviour
     }
 
 
-    private Pokemon[] _enemyTeam = new Pokemon[6];
+    private Pokemon[] _enemyTeam = new Pokemon[] { null, null, null, null, null, null };
     public Pokemon[] EnemyTeam
     {
         get{ return _enemyTeam; }
@@ -103,7 +106,10 @@ public class BattleManager : MonoBehaviour
             {
                 throw new ArgumentException("Pokemon Team may not exceed 6 Pokemon");
             }
-            _enemyTeam = value; 
+            for (int i = 0; i < value.Length; i++)
+            {
+                _enemyTeam[i] = value[i];
+            }
         }
     }
 
@@ -134,12 +140,16 @@ public class BattleManager : MonoBehaviour
         return required;
     }
 
+    // for when a turn should be skipped but not because of status
+    private bool PlayerSkipTurn = false;
+    private bool EnemySkipTurn = false;
+
     // simplified version since moves will only have two rng rolls
     // can be improved if needed
     // GameController will call this method and perform appropriate animations as it recieves BattleActions
     public IEnumerable<BattleAction> PerformTurn(int playerChoice, int enemyChoice, float[] playerRNG)
     {
-        // choice -1 = didn't do anything
+        // choice -1 = skipped turn due to status
         // start of turn I couldn't be bothered to put in a new method
         if (playerChoice > 3)
         {
@@ -260,16 +270,18 @@ public class BattleManager : MonoBehaviour
             }
         }
 
-        Debug.Log("Ending player turn");
-        foreach (BattleAction action in EndTurn(ActivePlayerMon)) 
-        {
-            yield return action;
-        }
         Debug.Log("Ending enemy turn");
         foreach (BattleAction action in EndTurn(ActiveEnemyMon))
         {
             yield return action;
         }
+        Debug.Log("Ending player turn");
+        foreach (BattleAction action in EndTurn(ActivePlayerMon)) 
+        {
+            yield return action;
+        }
+        PlayerSkipTurn = false;
+        EnemySkipTurn = false;
 
         yield break;
     }
@@ -278,11 +290,28 @@ public class BattleManager : MonoBehaviour
     {
         if (isEnemy)
         {
-            ActiveEnemyMon = EnemyTeam[i];
+            if (EnemyTeam[i] != null) 
+                ActiveEnemyMon = EnemyTeam[i];
         } 
         else
         {
-            ActivePlayerMon = PlayerTeam[i];
+            if (PlayerTeam[i] != null)
+                ActivePlayerMon = PlayerTeam[i];
+        }
+        return new BattleAction(BattleAction.ActionType.Switch, performedByEnemy: isEnemy);
+    }
+
+    private BattleAction Switch(Pokemon pokemon, bool isEnemy = false) 
+    {
+        if (isEnemy)
+        {
+            if (EnemyTeam.Contains(pokemon))
+                ActiveEnemyMon = pokemon;
+        }
+        else
+        {
+            if (PlayerTeam.Contains(pokemon))
+                ActivePlayerMon = pokemon;
         }
         return new BattleAction(BattleAction.ActionType.Switch, performedByEnemy: isEnemy);
     }
@@ -303,7 +332,12 @@ public class BattleManager : MonoBehaviour
             {
                 Debug.Log("Switching mon");
                 // int i = gamecontroller.requestSwitch
-                yield return Switch(1, isEnemy);
+                Pokemon switchIn = (isEnemy ? EnemyTeam : PlayerTeam).First((Pokemon mon) => !mon.IsDead);
+                if (isEnemy)
+                    EnemySkipTurn = true;
+                else
+                    PlayerSkipTurn = true;
+                yield return Switch(switchIn, isEnemy);
             }
         }
 
@@ -312,16 +346,24 @@ public class BattleManager : MonoBehaviour
     private bool WinCheck(bool isEnemy)
     {
         // return false if there is anyone on the team still alive
+        bool win = true;
         if (isEnemy)
         {
             // if player team all dead, enemy wins
-            return !PlayerTeam.Any(team => !team.IsDead);
+            foreach (Pokemon mon in PlayerTeam)
+            {
+                if (mon != null && !mon.IsDead) win = false;
+            }
         }
         else
         {
             // if enemy team all dead, player wins
-            return !EnemyTeam.Any(team => !team.IsDead);
+            foreach (Pokemon mon in EnemyTeam)
+            {
+                if (mon != null && !mon.IsDead) win = false;
+            }
         }
+        return win;
     }
 
     
@@ -332,17 +374,17 @@ public class BattleManager : MonoBehaviour
 
         if (pokemon.Status == Status.Burned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / BurnDamage));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * BurnDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
         if (pokemon.Status == Status.Poisoned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / PoisonDamage));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * PoisonDamage));
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
         if (pokemon.Status == Status.BadlyPoisoned)
         {
-            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP / (pokemon.BadPoisonCounter / 16f)));
+            pokemon.ModifyHP((int)(pokemon.Stats.MaxHP * (pokemon.BadPoisonCounter / 16f)));
             pokemon.BadPoisonCounter++;
             yield return new BattleAction(BattleAction.ActionType.TakeDamage, performedByEnemy: pokemon.IsEnemy);
         }
@@ -360,7 +402,7 @@ public class BattleManager : MonoBehaviour
             Debug.Log("Did nothing");
             yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: false);
         }
-        else if (playerChoice < 4)
+        else if (playerChoice < 4 && !PlayerSkipTurn)
         {
             Move playerMove = ActivePlayerMon.GetMove(playerChoice);
             Queue<bool> playerRNGresult = new Queue<bool>();
@@ -388,7 +430,7 @@ public class BattleManager : MonoBehaviour
             Debug.Log("Did nothing");
             yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: true);
         }
-        else if (enemyChoice < 4)
+        else if (enemyChoice < 4 && !EnemySkipTurn)
         {
             Move enemyMove = ActiveEnemyMon.GetMove(enemyChoice);
             Queue<bool> enemyRNGresult = new Queue<bool>();
@@ -419,7 +461,7 @@ public class BattleManager : MonoBehaviour
             Debug.Log("Did nothing");
             yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: true);
         }
-        else if (enemyChoice < 4)
+        else if (enemyChoice < 4 && !EnemySkipTurn)
         {
             Move enemyMove = ActiveEnemyMon.GetMove(enemyChoice);
             Queue<bool> enemyRNGresult = new Queue<bool>();
@@ -447,7 +489,7 @@ public class BattleManager : MonoBehaviour
             Debug.Log("Did nothing");
             yield return new BattleAction(BattleAction.ActionType.DoNothing, performedByEnemy: false);
         }
-        else if (playerChoice < 4)
+        else if (playerChoice < 4 && !PlayerSkipTurn)
         {
             Move playerMove = ActivePlayerMon.GetMove(playerChoice);
             Queue<bool> playerRNGresult = new Queue<bool>();
