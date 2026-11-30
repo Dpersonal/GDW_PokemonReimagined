@@ -1,13 +1,10 @@
 fileFormatVersion: 2
-guid: 6b0a1b78af7cda1478f12f6522bf6a2e
+guid: 5649a3de36a47bd49a3baa8defd5de9b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4432669438432882863
-    second: IMG_0007_0
-  - first:
-      213: -2719231370950906212
-    second: IMG_0007_1
+      213: 6858588561144077330
+    second: Zekrom_Rip-off_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -40,7 +37,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 0
+    filterMode: 1
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -49,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -103,45 +100,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: IMG_0007_0
+      name: Zekrom
       rect:
         serializedVersion: 2
-        x: 776
-        y: 787
-        width: 13
-        height: 23
+        x: 672
+        y: 277
+        width: 1426
+        height: 1626
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 15f4a7b81aefb72c0800000000000000
-      internalID: -4432669438432882863
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: IMG_0007_1
-      rect:
-        serializedVersion: 2
-        x: 797
-        y: 242
-        width: 1137
-        height: 1541
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c9e6f58a979534ad0800000000000000
-      internalID: -2719231370950906212
+      spriteID: 21cdc8f35f99e2f50800000000000000
+      internalID: 6858588561144077330
       vertices: []
       indices: 
       edges: []
@@ -150,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: d1f64466b091b4d40b12f249187fe12f
     internalID: 0
     vertices: []
     indices: 
@@ -160,8 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      IMG_0007_0: -4432669438432882863
-      IMG_0007_1: -2719231370950906212
+      Zekrom: 6858588561144077330
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
