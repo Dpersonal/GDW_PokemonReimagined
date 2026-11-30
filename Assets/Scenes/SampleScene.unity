@@ -667,7 +667,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 165684524}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1634889652}
+        m_TargetAssemblyTypeName: GameController, Assembly-CSharp
+        m_MethodName: PressedButton
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 8
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &165684524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2137,7 +2149,7 @@ GameObject:
   - component: {fileID: 847304900}
   m_Layer: 0
   m_Name: Square (9)
-  m_TagString: OptionMenu
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2807,7 +2819,7 @@ GameObject:
   - component: {fileID: 1123980673}
   m_Layer: 0
   m_Name: Square (8)
-  m_TagString: OptionMenu
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3925,7 +3937,7 @@ MonoBehaviour:
   PlayerBar: {fileID: 1995741598}
   EnemyBar: {fileID: 654108300}
   textbox: {fileID: 1513871786}
-  textSpeed: 0.1
+  textSpeed: 0.02
 --- !u!114 &1634889652
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4153,7 +4165,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1655469190}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1634889652}
+        m_TargetAssemblyTypeName: GameController, Assembly-CSharp
+        m_MethodName: PressedButton
+        m_Mode: 3
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 6
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1655469190
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4207,7 +4231,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1663981675
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4715,7 +4739,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2058144180
 RectTransform:
   m_ObjectHideFlags: 0

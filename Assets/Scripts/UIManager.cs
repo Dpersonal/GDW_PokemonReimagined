@@ -19,11 +19,50 @@ public class UIManager : MonoBehaviour
             SpriteLookup.Add(sprite.name, sprite);
             Debug.Log(sprite.name);
         }
+
+        optionMenu = GameObject.FindGameObjectWithTag("OptionMenu");
+        moveMenu = GameObject.FindGameObjectWithTag("MoveMenu");
+        backButton = GameObject.FindGameObjectWithTag("BackButton");
+        
+        Debug.Log($"{optionMenu.name}, {moveMenu.name}");
     }
 
 
     public HealthBar PlayerBar;
     public HealthBar EnemyBar;
+
+    private GameObject optionMenu;
+    private GameObject moveMenu;
+    private GameObject backButton;
+
+    // Menu Switcher
+    public enum Menu
+    {
+        None,
+        OptionMenu,
+        MoveMenu,
+    }
+    public void SwitchMenu(Menu menu, bool setBack = true)
+    {
+        switch (menu)
+        {
+            case Menu.None:
+                optionMenu.SetActive(false);
+                moveMenu.SetActive(false);
+                backButton.SetActive(false);
+                break;
+            case Menu.OptionMenu:
+                optionMenu.SetActive(true);
+                moveMenu.SetActive(false);
+                backButton.SetActive(false);
+                break;
+            case Menu.MoveMenu:
+                optionMenu.SetActive(false);
+                moveMenu.SetActive(true);
+                backButton.SetActive(setBack);
+                break;
+        }
+    }
 
     
     
