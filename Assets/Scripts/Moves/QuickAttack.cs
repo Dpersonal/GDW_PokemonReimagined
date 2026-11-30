@@ -8,6 +8,7 @@ public sealed class QuickAttack : Move
             powerPoints: 35,
             priority: 1,
             type: PokeType.Normal,
-            name: "Quick Attack"
+            name: "Quick Attack",
+            description: "it's an attack that goes fast or smth"
         );
 }

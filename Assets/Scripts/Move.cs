@@ -17,7 +17,7 @@ public abstract class Move
         public PokeType Type { get; }
 
         // Constructor
-        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100)
+        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100, string description = "")
         {
             if (accuracy > 100 || accuracy < 0 || statusAccuracy > 100 || statusAccuracy < 0) throw new ArgumentException("Accuracy must be between 0 and 100");
             if (power < 0 || powerPoints < 0) throw new ArgumentException("Move values must be positive");
