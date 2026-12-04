@@ -2,7 +2,7 @@ public sealed class Uppercut : Move
 {
     public override MoveData Data => new MoveData
     (
-        power: 50,
+        power: 30,
         accuracy: 100,
         powerPoints: 35,
         type: PokeType.Fighting,
