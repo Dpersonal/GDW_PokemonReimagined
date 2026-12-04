@@ -14,10 +14,11 @@ public abstract class Move
         public int StatusAccuracy { get; }
         public int Priority { get; }
         public int PowerPoints { get; }
+        public string moveDescription { get;  }
         public PokeType Type { get; }
 
         // Constructor
-        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100)
+        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100, string description = "")
         {
             if (accuracy > 100 || accuracy < 0 || statusAccuracy > 100 || statusAccuracy < 0) throw new ArgumentException("Accuracy must be between 0 and 100");
             if (power < 0 || powerPoints < 0) throw new ArgumentException("Move values must be positive");
@@ -30,9 +31,10 @@ public abstract class Move
             Priority = priority;
             Status = status;
             StatusAccuracy = statusAccuracy;
+            moveDescription = description;
         }
 
-        public override string ToString() => $"Move name: {Name}, Power: {Power}, Accuracy: {Accuracy}, PP: {PowerPoints}";
+        public override string ToString() => $"Move name: {Name}\nPower: {Power}\nAccuracy: {Accuracy}\nPP: {PowerPoints}";
 
     }
 

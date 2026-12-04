@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 // WIP WIP WIP
 public class UIManager : MonoBehaviour
 {
@@ -64,6 +65,10 @@ public class UIManager : MonoBehaviour
     // ---------- Text Printer --------------------------------
     private Coroutine activePrinter;
     [SerializeField] private TextMeshProUGUI textbox;
+
+    [SerializeField] private TextMeshProUGUI moveDescriptionText;
+
+
     [Range(0f, 0.1f)]
     [SerializeField] private float textSpeed;
     private string currentText;
@@ -106,6 +111,12 @@ public class UIManager : MonoBehaviour
         activePrinter = null; // end 
         FinishedPrinting = true;
         yield break;
+    }
+
+    public void UpdateDescriptionText(string text)
+    {
+        //its like one line of code wow
+        moveDescriptionText.text = text;
     }
 
     // -------------------------------------------------------

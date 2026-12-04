@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class GameController : MonoBehaviour
@@ -259,12 +260,15 @@ public class GameController : MonoBehaviour
         Move move = BattleManager.ActivePlayerMon.GetMove(i);
         if (move != null) // dont't call if there is no move here
         {
+            UIManager.UpdateDescriptionText(move.Data + "\n\n" + move.Data.moveDescription);
             // UIManager.SetMoveDescription(move);
         }
     }
 
     public void MouseExitButton()
     {
+        //blank = nothing
+        UIManager.UpdateDescriptionText("");
         // UIManager.ClearMoveDescription();
     }
 }
