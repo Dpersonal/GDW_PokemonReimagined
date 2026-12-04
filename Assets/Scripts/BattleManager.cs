@@ -169,6 +169,7 @@ public class BattleManager : MonoBehaviour
         }
         // massive nested if statements im sorry
         Debug.Log("Starting player turn");
+        ActivePlayerMon.Protected = false;
         if (playerChoice < 4)
         {
             if (ActivePlayerMon.Status == Status.Asleep || ActivePlayerMon.Status == Status.Frozen)
@@ -188,6 +189,7 @@ public class BattleManager : MonoBehaviour
                     }
                     else
                     {
+                        ActivePlayerMon.Status = Status.None;
                         yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: false);
                     }
                 }
@@ -206,11 +208,13 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
+                    ActivePlayerMon.Status = Status.None; 
                     yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: false);
                 }
             }
         }
         Debug.Log("Starting enemy turn");
+        ActiveEnemyMon.Protected = false;
         if (enemyChoice < 4)
         {
             if (ActiveEnemyMon.Status == Status.Asleep || ActiveEnemyMon.Status == Status.Frozen)
@@ -229,6 +233,7 @@ public class BattleManager : MonoBehaviour
                     }
                     else
                     {
+                        ActiveEnemyMon.Status = Status.None; 
                         yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: true);
                     }
                 }
@@ -246,6 +251,7 @@ public class BattleManager : MonoBehaviour
                 }
                 else
                 {
+                    ActiveEnemyMon.Status = Status.None;
                     yield return new BattleAction(BattleAction.ActionType.DebuffCured, performedByEnemy: true);
                 }
             }
@@ -583,7 +589,8 @@ public readonly struct BattleAction
         TakeDamage,
         Died,
         BattleWon,
-        RequestSwitch
+        RequestSwitch,
+        Protect
     }
     public Effectiveness Effectiveness { get; }
     public ActionType Type { get; }

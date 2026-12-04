@@ -37,11 +37,13 @@ public class UIManager : MonoBehaviour
         {
             TypeSpriteLookup.Add(sprite.name, sprite);
         }
-
     }
 
     // ---------- Initialization ----------
     GameController gameController;
+    [Header("Sounds")]
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip hitSound;
 
     private void Start()
     {
@@ -278,9 +280,9 @@ public class UIManager : MonoBehaviour
     [Header("Animations")]
     [SerializeField] Transform playerSwitch;
     [SerializeField] Transform enemySwitch;
-    [SerializeField] GameObject playerPokemon, enemyPokemon;
+    [SerializeField] GameObject playerPokemon, enemyPokemon, energyBall;
     private Vector2 playerOrigin, enemyOrigin;
-    [SerializeField] float SwitchAnimationLength = 0.75f;
+    [SerializeField] float SwitchAnimationLength = 0.75f, FlashLength = 0.125f, AttackAnimationLength = 0.5f;
     private bool playerSwitchedOut = true, enemySwitchedOut = true;
 
     private void AnimationInitialization()
@@ -349,15 +351,99 @@ public class UIManager : MonoBehaviour
     private IEnumerator SwitchAnimator(GameObject pokemon, Vector2 start, Vector2 end)
     {
         FinishedSwitch = false;
-        float duration = 0f;
-        while (duration < SwitchAnimationLength)
+        float elapsed = 0f;
+        while (elapsed < SwitchAnimationLength)
         {
-            float f = duration / SwitchAnimationLength;
+            elapsed += Time.deltaTime;
+            float f = elapsed / SwitchAnimationLength;
             pokemon.transform.position = Vector2.Lerp(start, end, f);
-            duration += Time.deltaTime;
             yield return null;
         }
         FinishedSwitch = true;
+        yield break;
+    }
+
+    public async Awaitable AttackAnimation(bool performedByEnemy = false)
+    {
+        if (performedByEnemy)
+        {
+            StartCoroutine(AttackAnimator(enemyPokemon, performedByEnemy, enemyOrigin, playerOrigin));
+        }
+        else
+        {
+            StartCoroutine(AttackAnimator(playerPokemon, performedByEnemy, playerOrigin, enemyOrigin));
+        }
+        while (!FinishedAttack)
+        {
+            await Awaitable.NextFrameAsync();
+        }
+    }
+
+    // messy but it works
+    public bool FinishedAttack {  get; private set; }
+    private IEnumerator AttackAnimator(GameObject pokemon, bool performedByEnemy, Vector2 start, Vector2 end)
+    {
+        FinishedAttack = false;
+        SpriteRenderer pokemonSprite = pokemon.GetComponent<SpriteRenderer>();
+        string name = (performedByEnemy ? gameController.GetEnemyActive().Stats.Name : gameController.GetPlayerActive().Stats.Name);
+        pokemonSprite.sprite = PokemonSpriteLookup[name + Attack];
+
+        float elapsed = 0f;
+        
+        energyBall.SetActive(true);
+        while (elapsed < AttackAnimationLength)
+        {
+            elapsed += Time.deltaTime;
+            float f = elapsed / (AttackAnimationLength);
+            energyBall.transform.position = Vector2.Lerp(start, end, f);
+            yield return null;
+        }
+        energyBall.SetActive(false);
+        pokemonSprite.sprite = PokemonSpriteLookup[name + Idle];
+
+        if (performedByEnemy)
+        {
+            PlayerBar.SetHealthAnimated(gameController.GetPlayerActive().GetPercentHP());
+        }
+        else
+        {
+            EnemyBar.SetHealthAnimated(gameController.GetEnemyActive().GetPercentHP());
+        }
+        audioSource.PlayOneShot(hitSound, 3f);
+        StartCoroutine(FlashAnimator(performedByEnemy));
+        
+        yield return new WaitForSecondsRealtime(AttackAnimationLength);
+
+        FinishedAttack = true;
+        yield break;
+    }
+
+    private IEnumerator FlashAnimator(bool performedByEnemy)
+    {
+        SpriteRenderer pokemonSprite;
+        string name;
+        if (performedByEnemy)
+        {
+            name = gameController.GetPlayerActive().Stats.Name;
+            pokemonSprite = playerPokemon.GetComponent<SpriteRenderer>();
+        }
+        else
+        {
+            name = gameController.GetEnemyActive().Stats.Name;
+            pokemonSprite = enemyPokemon.GetComponent<SpriteRenderer>();
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            if (i % 2 == 0)
+            {
+                pokemonSprite.sprite = PokemonSpriteLookup[name + TakeDamage];
+            }
+            else
+            {
+                pokemonSprite.sprite = PokemonSpriteLookup[name + Idle];
+            }
+            yield return new WaitForSecondsRealtime(FlashLength);
+        }
         yield break;
     }
 

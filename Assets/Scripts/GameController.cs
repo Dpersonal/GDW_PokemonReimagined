@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameController : MonoBehaviour
 {
@@ -16,8 +17,8 @@ public class GameController : MonoBehaviour
         // Player Team
         BattleManager.PlayerTeam = new Pokemon[]
         {
-            new Zekrom(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }),
-            new Reshiram(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }),
+            new Reshiram(new Move[] { new Tackle(), new Uppercut(), new DarknessBlast(), new AllOrNothing() }),
+            new Dialga(new Move[] { new Miasma(), new SludgeSlap(), new QuickAttack(), new Protect() }),
         };
 
         BattleManager.ActivePlayerMon = BattleManager.PlayerTeam[0];
@@ -25,8 +26,8 @@ public class GameController : MonoBehaviour
         // Enemy Team
         BattleManager.EnemyTeam = new Pokemon[]
         {
-            new Reshiram(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }, true),
-            new Zekrom(new Move[] { new Tackle(), new DebugMove(), new DebugMove2(), new QuickAttack() }, true),
+            new Zekrom(new Move[] { new QuickAttack(), new HeavensLight(), new Cutter(), new Lullaby() }, true),
+            new Palkia(new Move[] { new FreezingTouch(), new QuickAttack(), new Flush(), new Scald() }, true),
         };
 
         BattleManager.ActiveEnemyMon = BattleManager.EnemyTeam[0];
@@ -112,10 +113,10 @@ public class GameController : MonoBehaviour
                     Debug.Log("Controller: Starting Animation!");
                     try
                     {
-                        if (action.PerformedByEnemy)
-                            await UIManager.PlayerBar.SetHealthAnimatedAsync(target.GetPercentHP());
-                        else
-                            await UIManager.EnemyBar.SetHealthAnimatedAsync(target.GetPercentHP());
+                        if (action.Effectiveness != Effectiveness.NoEffect)
+                        {
+                            await UIManager.AttackAnimation(action.PerformedByEnemy);
+                        }
                     }
                     catch (Exception e)
                     {
@@ -150,18 +151,29 @@ public class GameController : MonoBehaviour
                     await UIManager.PrintTextAsync($"{target} {DebuffString(target.Status)}!");
                     break;
                 case BattleAction.ActionType.DebuffCured:
+                    if (action.PerformedByEnemy)
+                    {
+                        UIManager.UpdateEnemyUI(actionOwner);
+                        UIManager.UpdateEnemyTooltip(actionOwner);
+                    }
+                    else
+                    {
+                        UIManager.UpdatePlayerUI(actionOwner);
+                        UIManager.UpdatePlayerTooltip(actionOwner);
+                        
+                    }
                     Debug.Log("Controller: No longer debuffed");
                     break;
                 case BattleAction.ActionType.Switch:
                     if (action.PerformedByEnemy)
                     {
-                        UIManager.PrintText($"Enemy sent out {actionOwner.Stats.Name}!");
+                        UIManager.PrintText($"Enemy sent out {actionOwner}!");
                         await UIManager.SwitchIn(BattleManager.ActiveEnemyMon, action.PerformedByEnemy);
                         UIManager.EnemyBar.HealthPercentage = actionOwner.GetPercentHP();
                     }
                     else
                     {
-                        UIManager.PrintText($"Go! {actionOwner.Stats.Name}!");
+                        UIManager.PrintText($"Go! {actionOwner}!");
                         await UIManager.SwitchIn(BattleManager.ActivePlayerMon, action.PerformedByEnemy);
                         UIManager.PlayerBar.HealthPercentage = actionOwner.GetPercentHP();
                     }
@@ -176,6 +188,9 @@ public class GameController : MonoBehaviour
                     else
                         await UIManager.PlayerBar.SetHealthAnimatedAsync(actionOwner.GetPercentHP());
                     break;
+                case BattleAction.ActionType.Protect:
+                    await UIManager.PrintTextAsync($"{actionOwner} is protected!");
+                    break;
                 case BattleAction.ActionType.Died:
                     await UIManager.PrintTextAsync($"{actionOwner} fainted!");
                     await UIManager.SwitchOut(action.PerformedByEnemy);
@@ -183,6 +198,8 @@ public class GameController : MonoBehaviour
                     break;
                 case BattleAction.ActionType.BattleWon:
                     Debug.Log("Controller: Battle won");
+                    EndScreen.WonBattle = !action.PerformedByEnemy;
+                    SceneManager.LoadScene("EndScreen");
                     break;
                 case BattleAction.ActionType.RequestSwitch:
                     UIManager.PrintText("Choose a pokemon to switch in");
@@ -235,6 +252,11 @@ public class GameController : MonoBehaviour
     public Pokemon GetPlayerActive()
     {
         return BattleManager.ActivePlayerMon;
+    }
+
+    public Pokemon GetEnemyActive()
+    {
+        return BattleManager.ActiveEnemyMon;
     }
 
     public Pokemon GetPlayerPokemon(int i)

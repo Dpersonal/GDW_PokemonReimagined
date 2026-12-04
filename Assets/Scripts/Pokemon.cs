@@ -122,6 +122,7 @@ public abstract class Pokemon
     public bool IsDead { get => HP <= 0; }
     public int FreezeAndSleepCounter { get; set; }
     public int BadPoisonCounter { get; set; }
+    public bool Protected { get; set; }
 
     // may not be used
     public void Confuse()

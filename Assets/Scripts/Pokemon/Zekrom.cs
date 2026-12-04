@@ -8,9 +8,11 @@ public sealed class Zekrom : Pokemon
     public override PokeStats Stats => new PokeStats
     (
         type1: PokeType.Electric,
-        type2: PokeType.Flying,
+        type2: PokeType.Steel,
         maxHP: 341,
-        name: "Zekrom"
+        name: "Zekrom",
+        description: "" +
+        "A resilient Pokemon with a strong offense."
     );
 
 }

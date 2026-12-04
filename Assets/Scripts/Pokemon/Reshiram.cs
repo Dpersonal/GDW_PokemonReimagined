@@ -11,7 +11,9 @@ public sealed class Reshiram : Pokemon
         type1: PokeType.Fire,
         type2: PokeType.Dark,
         maxHP: 341,
-        name: "Reshiram"
+        name: "Reshiram",
+        description: "" +
+        "A Pokemon with wild, destructive power."
     );
 
 }

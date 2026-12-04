@@ -91,6 +91,11 @@ public abstract class Move
     protected BattleAction Attack(Pokemon target)
     {
         int amount = manager.CalculateDamage(this, Owner, target, out float effectiveness);
+        if (target.Protected)
+        {
+            amount = 0;
+            effectiveness = 0;
+        }
         Debug.Log($"Attacking: {amount}");
         target.ModifyHP(amount);
         Effectiveness e;
@@ -123,13 +128,13 @@ public abstract class Move
         {
             case Status.Poisoned:
             case Status.BadlyPoisoned:
-                return (target.Stats.Type1 != PokeType.Poison || target.Stats.Type2 != PokeType.Poison);
+                return target.Stats.Type1 != PokeType.Poison && target.Stats.Type2 != PokeType.Poison && target.Stats.Type1 != PokeType.Steel && target.Stats.Type2 != PokeType.Steel;
             case Status.Burned:
-                return (target.Stats.Type1 != PokeType.Fire || target.Stats.Type2 != PokeType.Fire);
+                return target.Stats.Type1 != PokeType.Fire && target.Stats.Type2 != PokeType.Fire;
             case Status.Paralyzed:
-                return (target.Stats.Type1 != PokeType.Electric || target.Stats.Type2 != PokeType.Electric);
+                return target.Stats.Type1 != PokeType.Electric && target.Stats.Type2 != PokeType.Electric;
             case Status.Frozen:
-                return (target.Stats.Type1 != PokeType.Ice || target.Stats.Type2 != PokeType.Ice);
+                return target.Stats.Type1 != PokeType.Ice && target.Stats.Type2 != PokeType.Ice;
             default:
                 return true;
         }
