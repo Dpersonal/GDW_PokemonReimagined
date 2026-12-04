@@ -15,14 +15,16 @@ public abstract class Move
         public int Priority { get; }
         public int PowerPoints { get; }
         public PokeType Type { get; }
+        public string Description { get; }
 
         // Constructor
-        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", int priority = 0, Status status = Status.None, int statusAccuracy = 100)
+        public MoveData(int power, int accuracy, int powerPoints, PokeType type, string name = "Move", string description = "Deal damage to the enemy.", int priority = 0, Status status = Status.None, int statusAccuracy = 100)
         {
             if (accuracy > 100 || accuracy < 0 || statusAccuracy > 100 || statusAccuracy < 0) throw new ArgumentException("Accuracy must be between 0 and 100");
             if (power < 0 || powerPoints < 0) throw new ArgumentException("Move values must be positive");
 
             Name = name;
+            Description = description;
             Power = power;
             Accuracy = accuracy;
             PowerPoints = powerPoints;
@@ -110,7 +112,7 @@ public abstract class Move
         }
         target.Status = status;
         if (status == Status.Frozen) target.FreezeAndSleepCounter = 3;
-        if (status == Status.Sleep) target.FreezeAndSleepCounter = UnityEngine.Random.Range(1, 4);
+        if (status == Status.Asleep) target.FreezeAndSleepCounter = UnityEngine.Random.Range(1, 4);
         return new BattleAction(BattleAction.ActionType.Debuff, performedByEnemy: Owner.IsEnemy);
     }
 

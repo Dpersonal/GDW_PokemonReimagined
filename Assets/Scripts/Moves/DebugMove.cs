@@ -4,7 +4,7 @@ public sealed class DebugMove : Move
 
     public override MoveData Data => new MoveData
     (
-        power: 10,
+        power: 500,
         accuracy: 100,
         powerPoints: 10,
         type: PokeType.Ground,

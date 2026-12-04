@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 
@@ -130,13 +131,18 @@ public class BattleManager : MonoBehaviour
     public bool[] RequiredRNG(int moveChoice)
     {
         bool[] required = new bool[] { false, false, false };
+
+        if (moveChoice > 3) return required; // return if a move was not selected
+
         int[] acc = ActivePlayerMon.GetMove(moveChoice).GetAccuracy();
         for(int i = 0; i < acc.Length; i++)
         {
             if (acc[i] < 100) required[i] = true;
         }
+
         if (ActivePlayerMon.Status == Status.Paralyzed || ActivePlayerMon.Status == Status.Frozen)
             required[2] = true;
+
         return required;
     }
 
@@ -165,7 +171,7 @@ public class BattleManager : MonoBehaviour
         Debug.Log("Starting player turn");
         if (playerChoice < 4)
         {
-            if (ActivePlayerMon.Status == Status.Sleep || ActivePlayerMon.Status == Status.Frozen)
+            if (ActivePlayerMon.Status == Status.Asleep || ActivePlayerMon.Status == Status.Frozen)
             {
                 if(ActivePlayerMon.FreezeAndSleepCounter <= 0)
                 {
@@ -207,7 +213,7 @@ public class BattleManager : MonoBehaviour
         Debug.Log("Starting enemy turn");
         if (enemyChoice < 4)
         {
-            if (ActiveEnemyMon.Status == Status.Sleep || ActiveEnemyMon.Status == Status.Frozen)
+            if (ActiveEnemyMon.Status == Status.Asleep || ActiveEnemyMon.Status == Status.Frozen)
             {
                 if (ActiveEnemyMon.FreezeAndSleepCounter <= 0)
                 {
@@ -331,17 +337,27 @@ public class BattleManager : MonoBehaviour
             else
             {
                 Debug.Log("Switching mon");
-                // int i = gamecontroller.requestSwitch
-                Pokemon switchIn = (isEnemy ? EnemyTeam : PlayerTeam).First((Pokemon mon) => !mon.IsDead);
                 if (isEnemy)
+                {
+                    Pokemon switchIn = (isEnemy ? EnemyTeam : PlayerTeam).First((Pokemon mon) => !mon.IsDead);
                     EnemySkipTurn = true;
+                    yield return Switch(switchIn, isEnemy);
+                }
                 else
+                {
+                    SwitchResult result = new SwitchResult();
+                    yield return new BattleAction(BattleAction.ActionType.RequestSwitch, result: result);
+                    int switchIn = result.Result;
+                    Debug.Log(switchIn);
                     PlayerSkipTurn = true;
-                yield return Switch(switchIn, isEnemy);
+                    yield return Switch(switchIn, isEnemy);
+                }
             }
         }
 
     }
+
+   
 
     private bool WinCheck(bool isEnemy)
     {
@@ -566,17 +582,39 @@ public readonly struct BattleAction
         DoNothing,
         TakeDamage,
         Died,
-        BattleWon
+        BattleWon,
+        RequestSwitch
     }
     public Effectiveness Effectiveness { get; }
     public ActionType Type { get; }
     public bool PerformedByEnemy { get; }
+    public SwitchResult SwitchResult { get; }
 
     public BattleAction(ActionType type, Effectiveness effectiveness = Effectiveness.Default, bool performedByEnemy = false)
     {
         Type = type;
         Effectiveness = effectiveness;
         PerformedByEnemy = performedByEnemy;
+        SwitchResult = null;
+    }
+
+    public BattleAction(ActionType type, SwitchResult result, Effectiveness effectiveness = Effectiveness.Default, bool performedByEnemy = false) 
+        : this(type, effectiveness, performedByEnemy)
+    {
+        SwitchResult = result;
+    }
+}
+
+public class SwitchResult
+{
+    public int Result { get; set; }
+    public SwitchResult(int result = 0)
+    {
+        Result = result;
+    }
+    public void SetResult(int result)
+    {
+        Result = result;
     }
 }
 
@@ -621,7 +659,7 @@ public enum Status
     Paralyzed,
     Poisoned,
     BadlyPoisoned,
-    Sleep
+    Asleep
 }
 
 

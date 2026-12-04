@@ -9,13 +9,15 @@ public abstract class Pokemon
         public PokeType Type2 { get; }
         public int MaxHP { get; }
         public string Name { get; }
+        public string Description { get; }
 
-        public PokeStats(PokeType type1, PokeType type2, int maxHP, string name = "Pokemon")
+        public PokeStats(PokeType type1, PokeType type2, int maxHP, string name = "Pokemon", string description = "A Pokemon.")
         {
             Type1 = type1;
             Type2 = type2;
             MaxHP = maxHP;
             Name = name;
+            Description = description;
         }
     }
 

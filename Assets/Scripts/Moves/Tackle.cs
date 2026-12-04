@@ -9,7 +9,10 @@ public sealed class Tackle : Move
         powerPoints: 35, 
         type: PokeType.Normal,
         status: Status.Burned,
-        name: "Tackle"
+        statusAccuracy: 30,
+        name: "Tackle",
+        description: "" +
+        "Deal damage to the enemy. Has a 30% chance to burn."
     );
 
 }

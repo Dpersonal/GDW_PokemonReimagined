@@ -6,17 +6,13 @@ public class QTEManager : MonoBehaviour
 {
     //Prefab for the crosshair
     [SerializeField] private GameObject crossHair;
-    private GameObject moveButtons;
     [SerializeField] private GameObject QTEDisplay;
-    private GameObject canvas;
     [SerializeField] private float duration = 3f;
     //used for setting the exact spots for start and stop of QTE
-    //not needed if using same screen ratios
-    //if not using set positions in while loop
     [SerializeField] private GameObject LB;
     [SerializeField] private GameObject RB;
 
-    public async Awaitable<float> PerformQTE() // add arguments as needed
+    public async Awaitable<float> PerformQTE(int delayStart = 1000) 
     {
         //works using a lerp to get to move the crosshair
         //the closer the lerp is to 50% is the closer it is to the crosshair
@@ -27,8 +23,7 @@ public class QTEManager : MonoBehaviour
 
         QTEDisplay.SetActive(true);
 
-        //get canvas for displaying crosshair
-        // canvas = GameObject.FindGameObjectWithTag("Canvas");
+        if (delayStart > 0) await Task.Delay(delayStart);
 
         //spawn crosshair
         GameObject cross = Instantiate(crossHair, new Vector3(0, 0), Quaternion.identity);
@@ -41,21 +36,14 @@ public class QTEManager : MonoBehaviour
             cross.transform.position = Vector2.Lerp(LB.transform.position, RB.transform.position, p);
 
 
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0))
             {
                 //when SPACE is pressed destroy the crosshair and return value between 0-1
                 Destroy(cross);
                 QTEDisplay.SetActive(false);
 
-                if (elapsed <= duration / 2)
-                {
-                    number = elapsed / (duration / 2);
-                }
-                else
-                {
-                    number = 1 - (elapsed - duration / 2) / duration;
-
-                }
+                number = p * 2;
+                if (number > 1) number = 2 - number;
                 return (number);
             }
 
@@ -69,11 +57,5 @@ public class QTEManager : MonoBehaviour
         return 0;
     }
 
-
-    //used just for testing can be removed at any time
-    public async void Testing()
-    {
-        float num = await PerformQTE();
-        Debug.Log($" num: {num}");
-    }
+    
 }
