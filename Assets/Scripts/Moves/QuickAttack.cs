@@ -9,6 +9,6 @@ public sealed class QuickAttack : Move
             priority: 1,
             type: PokeType.Normal,
             name: "Quick Attack",
-            description: "it's an attack that goes fast or smth"
+            description: "A faster attack that deals less damage."
         );
 }

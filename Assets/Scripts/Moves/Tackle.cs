@@ -10,7 +10,7 @@ public sealed class Tackle : Move
         type: PokeType.Normal,
         status: Status.Burned,
         name: "Tackle",
-        description: "Tackling! Yay. I love tackling."
+        description: "Attempt to ram into and knock over the opposing enemy"
     );
 
 }
