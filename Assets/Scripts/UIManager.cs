@@ -20,11 +20,45 @@ public class UIManager : MonoBehaviour
             SpriteLookup.Add(sprite.name, sprite);
             Debug.Log(sprite.name);
         }
+
     }
 
 
     public HealthBar PlayerBar;
     public HealthBar EnemyBar;
+
+    [SerializeField] private GameObject optionMenu;
+    [SerializeField] private GameObject moveMenu;
+    [SerializeField] private GameObject backButton;
+
+    // Menu Switcher
+    public enum Menu
+    {
+        None,
+        OptionMenu,
+        MoveMenu,
+    }
+    public void SwitchMenu(Menu menu, bool setBack = true)
+    {
+        switch (menu)
+        {
+            case Menu.None:
+                optionMenu.SetActive(false);
+                moveMenu.SetActive(false);
+                backButton.SetActive(false);
+                break;
+            case Menu.OptionMenu:
+                optionMenu.SetActive(true);
+                moveMenu.SetActive(false);
+                backButton.SetActive(false);
+                break;
+            case Menu.MoveMenu:
+                optionMenu.SetActive(false);
+                moveMenu.SetActive(true);
+                backButton.SetActive(setBack);
+                break;
+        }
+    }
 
     
     
